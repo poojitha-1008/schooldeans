@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>College ERP ER Diagram</title>
+<script type="module">
+import mermaid from 'https://esm.sh/mermaid@11/dist/mermaid.esm.min.mjs';
+mermaid.initialize({ startOnLoad: true, theme: 'base' });
+</script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; background: #f4f6fb; padding: 24px; }
+  h2 { text-align: center; color: #2c3e50; margin-bottom: 8px; font-size: 22px; }
+  .subtitle { text-align: center; color: #666; font-size: 13px; margin-bottom: 24px; }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+    margin-bottom: 20px;
+  }
+  .legend-item {
+    display: flex; align-items: center; gap: 6px;
+    background: #fff; border: 1px solid #ddd; border-radius: 20px;
+    padding: 4px 12px; font-size: 12px; color: #444;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-purple { background: #7c6fcd; }
+  .dot-teal   { background: #26a69a; }
+  .dot-blue   { background: #3b82f6; }
+  .dot-amber  { background: #f59e0b; }
+  .dot-coral  { background: #ef5350; }
+  .dot-gray   { background: #90a4ae; }
+  .mermaid-wrap {
+    background: #fff;
+    border: 1px solid #dde1ea;
+    border-radius: 12px;
+    padding: 24px;
+    overflow-x: auto;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .mermaid { width: 100%; }
+  .section-label {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .06em; color: #999; margin: 28px 0 8px 4px;
+  }
+</style>
+</head>
+<body>
+
+<h2>College ERP &mdash; Full ER Diagram</h2>
+<p class="subtitle">All 20 tables with primary keys, foreign keys, and relationships</p>
+
+<div class="legend">
+  <div class="legend-item"><span class="dot dot-purple"></span>Identity &amp; auth</div>
+  <div class="legend-item"><span class="dot dot-teal"></span>Academic core</div>
+  <div class="legend-item"><span class="dot dot-blue"></span>Attendance &amp; schedule</div>
+  <div class="legend-item"><span class="dot dot-amber"></span>Faculty activity</div>
+  <div class="legend-item"><span class="dot dot-coral"></span>Student activity</div>
+  <div class="legend-item"><span class="dot dot-gray"></span>Admin / misc</div>
+</div>
+
+<div class="mermaid-wrap">
+<div class="mermaid">
+erDiagram
+
+    roles {
+        int role_id PK
+        varchar role_name
+    }
+
+    users {
+        int user_id PK
+        varchar name
+        varchar email
+        varchar password
+        int role_id FK
+        varchar phone
+        varchar status
+    }
+
+    departments {
+        int department_id PK
+        varchar department_name
+        int hod_id
+    }
+
+    students {
+        int student_id PK
+        int user_id FK
+        varchar reg_no
+        int department_id FK
+        int year
+        varchar section
+        int parent_id
+    }
+
+    parents {
+        int parent_id PK
+        int user_id FK
+        int student_id FK
+    }
+
+    faculty {
+        int faculty_id PK
+        int user_id FK
+        int department_id FK
+        varchar designation
+    }
+
+    subjects {
+        int subject_id PK
+        varchar subject_name
+        int department_id FK
+        int credits
+    }
+
+    faculty_subjects {
+        int id PK
+        int faculty_id FK
+        int subject_id FK
+    }
+
+    attendance {
+        int attendance_id PK
+        int student_id FK
+        int subject_id FK
+        date date
+        varchar status
+    }
+
+    leave_requests {
+        int leave_id PK
+        int faculty_id FK
+        varchar leave_type
+        date start_date
+        date end_date
+        text reason
+        varchar status
+        int approved_by
+    }
+
+    od_requests {
+        int od_id PK
+        int student_id FK
+        date date
+        text reason
+        varchar status
+        int approved_by
+    }
+
+    no_due {
+        int nodue_id PK
+        int student_id FK
+        varchar library_status
+        varchar department_status
+        varchar accounts_status
+        varchar final_status
+    }
+
+    certificates {
+        int certificate_id PK
+        int student_id FK
+        varchar type
+        varchar file_path
+        date uploaded_date
+    }
+
+    research_papers {
+        int paper_id PK
+        int faculty_id FK
+        varchar title
+        varchar journal
+        year publication_year
+        varchar status
+    }
+
+    workshops {
+        int workshop_id PK
+        int faculty_id FK
+        varchar title
+        text description
+        date request_date
+        varchar status
+    }
+
+    project_batches {
+        int batch_id PK
+        varchar project_title
+        int guide_id FK
+        int year
+    }
+
+    project_students {
+        int id PK
+        int batch_id FK
+        int student_id FK
+    }
+
+    timetable {
+        int timetable_id PK
+        int faculty_id FK
+        int subject_id FK
+        varchar day
+        int period
+        varchar room_no
+    }
+
+    resource_requests {
+        int request_id PK
+        int requested_by
+        varchar resource_type
+        date request_date
+        text purpose
+        varchar status
+    }
+
+    payslips {
+        int payslip_id PK
+        int faculty_id FK
+        int month
+        int year
+        decimal salary
+        varchar file_path
+    }
+
+    notifications {
+        int notification_id PK
+        int user_id FK
+        text message
+        timestamp created_at
+        varchar status
+    }
+
+    roles             ||--o{ users             : "has role"
+    users             ||--o| students          : "is a"
+    users             ||--o| parents           : "is a"
+    users             ||--o| faculty           : "is a"
+    users             ||--o{ notifications     : "receives"
+
+    departments       ||--o{ students          : "enrolled in"
+    departments       ||--o{ faculty           : "belongs to"
+    departments       ||--o{ subjects          : "offers"
+
+    students          ||--o| parents           : "has parent"
+    students          ||--o{ attendance        : "tracked by"
+    students          ||--o{ od_requests       : "submits"
+    students          ||--o| no_due            : "has"
+    students          ||--o{ certificates      : "uploads"
+    students          ||--o{ project_students  : "in batch"
+
+    faculty           ||--o{ faculty_subjects  : "assigned"
+    faculty           ||--o{ leave_requests    : "applies"
+    faculty           ||--o{ research_papers   : "publishes"
+    faculty           ||--o{ workshops         : "requests"
+    faculty           ||--o{ timetable         : "scheduled"
+    faculty           ||--o{ payslips          : "receives"
+    faculty           ||--o{ project_batches   : "guides"
+
+    subjects          ||--o{ faculty_subjects  : "taught by"
+    subjects          ||--o{ attendance        : "in subject"
+    subjects          ||--o{ timetable         : "in slot"
+
+    project_batches   ||--o{ project_students  : "has members"
+</div>
+</div>
+
+</body>
+</html>
